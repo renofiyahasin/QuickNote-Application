@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickNote | Personal Notes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-icon">✎</span>
+                <span>QuickNote</span>
+            </a>
+            <span class="tagline">Your thoughts, neatly organized.</span>
+        </header>
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">PERSONAL WORKSPACE</p>
+                <h1>Your notes, <span>your space.</span></h1>
+                <p class="subtitle">Capture ideas, keep track of tasks, and come back to them anytime.</p>
+            </div>
+            <div class="note-count">
+                <strong>{{ notes|length }}</strong>
+                <span>saved notes</span>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-area">
+              {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <section class="workspace">
+            <section class="composer card">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">CREATE</p>
+                        <h2>Write a new note</h2>
+                    </div>
+                    <span class="pencil">✎</span>
+                </div>
+                <form action="{{ url_for('create_note') }}" method="POST" id="noteForm">
+                    <label for="title">Note title</label>
+                    <input id="title" name="title" type="text" maxlength="80"
+                           placeholder="e.g. Ideas for my project" required>
+                    <label for="content">Your note</label>
+                    <textarea id="content" name="content" rows="8"
+                              placeholder="Start writing here..." required></textarea>
+                    <div class="form-footer">
+                        <span id="charCount">0 characters</span>
+                        <button class="primary-btn" type="submit">＋ Save Note</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="notes-section">
+                <div class="section-heading notes-heading">
+                    <div>
+                        <p class="eyebrow">YOUR COLLECTION</p>
+                        <h2>Saved notes</h2>
+                    </div>
+                    <span class="collection-count">{{ notes|length }} total</span>
+                </div>
+
+                {% if notes %}
+                  <div class="notes-grid">
+                    {% for note in notes %}
+                      <article class="note-card">
+                        <div class="note-card-top">
+                            <span class="note-dot"></span>
+                            <span class="note-date">{{ note.updated_at }}</span>
+                        </div>
+                        <h3>{{ note.title }}</h3>
+                        <p class="note-content">{{ note.content }}</p>
+                        <div class="note-actions">
+                            <button class="text-btn edit-btn"
+                                data-id="{{ note.id }}"
+                                data-title="{{ note.title }}"
+                                data-content="{{ note.content }}">Edit</button>
+                            <form action="{{ url_for('delete_note', note_id=note.id) }}"
+                                  method="POST" onsubmit="return confirm('Delete this note?');">
+                                <button class="text-btn delete-btn" type="submit">Delete</button>
+                            </form>
+                        </div>
+                      </article>
+                    {% endfor %}
+                  </div>
+                {% else %}
+                  <div class="empty-state">
+                    <div class="empty-icon">▤</div>
+                    <h3>No notes yet</h3>
+                    <p>Your saved notes will appear here. Create your first note!</p>
+                  </div>
+                {% endif %}
+            </section>
+        </section>
+
+        <footer>QuickNote <span>•</span> Built with Flask and SQLite</footer>
+    </main>
+
+    <div class="modal-backdrop" id="editModal" aria-hidden="true">
+        <section class="modal card" role="dialog" aria-modal="true" aria-labelledby="editHeading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">UPDATE</p>
+                    <h2 id="editHeading">Edit your note</h2>
+                </div>
+                <button class="close-btn" id="closeModal" aria-label="Close">×</button>
+            </div>
+            <form id="editForm" method="POST">
+                <label for="editTitle">Note title</label>
+                <input id="editTitle" name="title" maxlength="80" required>
+                <label for="editContent">Your note</label>
+                <textarea id="editContent" name="content" rows="7" required></textarea>
+                <button class="primary-btn full-btn" type="submit">Save Changes</button>
+            </form>
+        </section>
+    </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
